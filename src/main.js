@@ -2,27 +2,116 @@ import './style.css'
 import * as XLSX from 'xlsx'
 import * as echarts from 'echarts'
 
-const STORE_KEY = 'dashboard.studio.multi.v1'
+const STORE_KEY = 'dashboard.studio.multi.v2'
 
 const sampleSources = [
   {
-    name: '销售数据',
+    name: '销售明细',
     rows: [
-      { 日期: '2026-01-05', 地区: '华东', 品类: '服饰', 销售额: 12800, 订单数: 128, 利润: 3200 },
-      { 日期: '2026-01-12', 地区: '华南', 品类: '数码', 销售额: 22600, 订单数: 96, 利润: 5600 },
-      { 日期: '2026-02-03', 地区: '华北', 品类: '家居', 销售额: 16800, 订单数: 141, 利润: 4100 },
-      { 日期: '2026-02-18', 地区: '华东', 品类: '数码', 销售额: 31400, 订单数: 138, 利润: 7900 },
-      { 日期: '2026-03-09', 地区: '西南', 品类: '服饰', 销售额: 19400, 订单数: 173, 利润: 4700 },
-      { 日期: '2026-04-06', 地区: '华北', 品类: '数码', 销售额: 28600, 订单数: 118, 利润: 6800 },
+      { 日期: '2026-01-05', 月份: '1月', 地区: '华东', 销售员: '张三', 品类: '服饰', 销售额: 12800, 订单数: 128, 利润: 3200 },
+      { 日期: '2026-01-12', 月份: '1月', 地区: '华南', 销售员: '王五', 品类: '数码', 销售额: 22600, 订单数: 96, 利润: 5600 },
+      { 日期: '2026-01-20', 月份: '1月', 地区: '华北', 销售员: '赵六', 品类: '家居', 销售额: 16800, 订单数: 141, 利润: 4100 },
+      { 日期: '2026-01-28', 月份: '1月', 地区: '西南', 销售员: '钱七', 品类: '食品', 销售额: 9400, 订单数: 72, 利润: 1800 },
+      { 日期: '2026-02-03', 月份: '2月', 地区: '华东', 销售员: '张三', 品类: '数码', 销售额: 31400, 订单数: 138, 利润: 7900 },
+      { 日期: '2026-02-11', 月份: '2月', 地区: '华东', 销售员: '李四', 品类: '家居', 销售额: 18900, 订单数: 124, 利润: 4700 },
+      { 日期: '2026-02-18', 月份: '2月', 地区: '华南', 销售员: '王五', 品类: '服饰', 销售额: 15200, 订单数: 110, 利润: 3600 },
+      { 日期: '2026-02-25', 月份: '2月', 地区: '华北', 销售员: '赵六', 品类: '数码', 销售额: 27800, 订单数: 119, 利润: 6600 },
+      { 日期: '2026-02-28', 月份: '2月', 地区: '西南', 销售员: '钱七', 品类: '服饰', 销售额: 16400, 订单数: 88, 利润: 3900 },
+      { 日期: '2026-03-05', 月份: '3月', 地区: '华东', 销售员: '张三', 品类: '食品', 销售额: 14300, 订单数: 96, 利润: 3100 },
+      { 日期: '2026-03-12', 月份: '3月', 地区: '华东', 销售员: '李四', 品类: '数码', 销售额: 29500, 订单数: 131, 利润: 7200 },
+      { 日期: '2026-03-18', 月份: '3月', 地区: '华南', 销售员: '王五', 品类: '家居', 销售额: 17600, 订单数: 102, 利润: 4300 },
+      { 日期: '2026-03-22', 月份: '3月', 地区: '华北', 销售员: '赵六', 品类: '食品', 销售额: 11200, 订单数: 84, 利润: 2400 },
+      { 日期: '2026-03-28', 月份: '3月', 地区: '西南', 销售员: '钱七', 品类: '数码', 销售额: 24100, 订单数: 127, 利润: 5800 },
+      { 日期: '2026-04-08', 月份: '4月', 地区: '华东', 销售员: '张三', 品类: '家居', 销售额: 20800, 订单数: 115, 利润: 5200 },
+      { 日期: '2026-04-16', 月份: '4月', 地区: '华南', 销售员: '王五', 品类: '食品', 销售额: 13500, 订单数: 91, 利润: 2900 },
+      { 日期: '2026-04-22', 月份: '4月', 地区: '华北', 销售员: '赵六', 品类: '数码', 销售额: 33200, 订单数: 145, 利润: 8400 },
+      { 日期: '2026-04-28', 月份: '4月', 地区: '西南', 销售员: '钱七', 品类: '服饰', 销售额: 18700, 订单数: 108, 利润: 4500 },
+    ],
+  },
+  {
+    name: '回款记录',
+    rows: [
+      { 月份: '1月', 地区: '华东', 负责人: '张三', 回款金额: 9800, 回款状态: '已回款' },
+      { 月份: '1月', 地区: '华南', 负责人: '王五', 回款金额: 18000, 回款状态: '已回款' },
+      { 月份: '1月', 地区: '华北', 负责人: '赵六', 回款金额: 12000, 回款状态: '部分回款' },
+      { 月份: '1月', 地区: '西南', 负责人: '钱七', 回款金额: 7500, 回款状态: '已回款' },
+      { 月份: '2月', 地区: '华东', 负责人: '张三', 回款金额: 26000, 回款状态: '已回款' },
+      { 月份: '2月', 地区: '华东', 负责人: '李四', 回款金额: 15000, 回款状态: '部分回款' },
+      { 月份: '2月', 地区: '华南', 负责人: '王五', 回款金额: 12000, 回款状态: '逾期' },
+      { 月份: '2月', 地区: '华北', 负责人: '赵六', 回款金额: 22000, 回款状态: '已回款' },
+      { 月份: '2月', 地区: '西南', 负责人: '钱七', 回款金额: 13000, 回款状态: '已回款' },
+      { 月份: '3月', 地区: '华东', 负责人: '张三', 回款金额: 11500, 回款状态: '逾期' },
+      { 月份: '3月', 地区: '华东', 负责人: '李四', 回款金额: 17000, 回款状态: '已回款' },
+      { 月份: '3月', 地区: '华南', 负责人: '王五', 回款金额: 14000, 回款状态: '已回款' },
+      { 月份: '3月', 地区: '华北', 负责人: '赵六', 回款金额: 21000, 回款状态: '部分回款' },
+      { 月份: '3月', 地区: '西南', 负责人: '钱七', 回款金额: 19500, 回款状态: '已回款' },
+      { 月份: '4月', 地区: '华东', 负责人: '张三', 回款金额: 16800, 回款状态: '已回款' },
+      { 月份: '4月', 地区: '华南', 负责人: '王五', 回款金额: 13500, 回款状态: '已回款' },
+      { 月份: '4月', 地区: '华北', 负责人: '赵六', 回款金额: 26500, 回款状态: '已回款' },
+      { 月份: '4月', 地区: '西南', 负责人: '钱七', 回款金额: 14200, 回款状态: '逾期' },
     ],
   },
   {
     name: '库存数据',
     rows: [
-      { 仓库: '上海仓', 品类: '服饰', 库存: 3800, 成本: 76000 },
-      { 仓库: '广州仓', 品类: '数码', 库存: 920, 成本: 184000 },
-      { 仓库: '北京仓', 品类: '家居', 库存: 1560, 成本: 109200 },
-      { 仓库: '成都仓', 品类: '食品', 库存: 6200, 成本: 49600 },
+      { 仓库: '上海仓', 地区: '华东', 品类: '服饰', 库存: 3800, 成本: 76000 },
+      { 仓库: '上海仓', 地区: '华东', 品类: '数码', 库存: 920, 成本: 184000 },
+      { 仓库: '上海仓', 地区: '华东', 品类: '食品', 库存: 1200, 成本: 24000 },
+      { 仓库: '广州仓', 地区: '华南', 品类: '数码', 库存: 1560, 成本: 109200 },
+      { 仓库: '广州仓', 地区: '华南', 品类: '食品', 库存: 6200, 成本: 49600 },
+      { 仓库: '广州仓', 地区: '华南', 品类: '服饰', 库存: 2800, 成本: 56000 },
+      { 仓库: '北京仓', 地区: '华北', 品类: '家居', 库存: 2100, 成本: 84000 },
+      { 仓库: '北京仓', 地区: '华北', 品类: '数码', 库存: 780, 成本: 156000 },
+      { 仓库: '北京仓', 地区: '华北', 品类: '食品', 库存: 3400, 成本: 27200 },
+      { 仓库: '成都仓', 地区: '西南', 品类: '服饰', 库存: 3200, 成本: 64000 },
+      { 仓库: '成都仓', 地区: '西南', 品类: '食品', 库存: 4800, 成本: 38400 },
+      { 仓库: '成都仓', 地区: '西南', 品类: '数码', 库存: 1100, 成本: 88000 },
+    ],
+  },
+  {
+    name: '售后工单',
+    rows: [
+      { 月份: '1月', 地区: '华东', 客服: '李四', 工单数: 45, 处理时长: 18 },
+      { 月份: '1月', 地区: '华南', 客服: '王五', 工单数: 62, 处理时长: 25 },
+      { 月份: '1月', 地区: '华北', 客服: '赵六', 工单数: 38, 处理时长: 15 },
+      { 月份: '1月', 地区: '西南', 客服: '钱七', 工单数: 29, 处理时长: 12 },
+      { 月份: '2月', 地区: '华东', 客服: '李四', 工单数: 51, 处理时长: 22 },
+      { 月份: '2月', 地区: '华东', 客服: '张三', 工单数: 28, 处理时长: 14 },
+      { 月份: '2月', 地区: '华南', 客服: '王五', 工单数: 58, 处理时长: 28 },
+      { 月份: '2月', 地区: '华北', 客服: '赵六', 工单数: 42, 处理时长: 16 },
+      { 月份: '2月', 地区: '西南', 客服: '钱七', 工单数: 35, 处理时长: 14 },
+      { 月份: '3月', 地区: '华东', 客服: '李四', 工单数: 67, 处理时长: 30 },
+      { 月份: '3月', 地区: '华南', 客服: '王五', 工单数: 71, 处理时长: 32 },
+      { 月份: '3月', 地区: '华北', 客服: '赵六', 工单数: 48, 处理时长: 19 },
+      { 月份: '3月', 地区: '西南', 客服: '钱七', 工单数: 33, 处理时长: 13 },
+      { 月份: '4月', 地区: '华东', 客服: '李四', 工单数: 55, 处理时长: 24 },
+      { 月份: '4月', 地区: '华东', 客服: '张三', 工单数: 31, 处理时长: 15 },
+      { 月份: '4月', 地区: '华南', 客服: '王五', 工单数: 64, 处理时长: 26 },
+      { 月份: '4月', 地区: '华北', 客服: '赵六', 工单数: 52, 处理时长: 21 },
+      { 月份: '4月', 地区: '西南', 客服: '钱七', 工单数: 40, 处理时长: 17 },
+    ],
+  },
+  {
+    name: '采购记录',
+    rows: [
+      { 月份: '1月', 地区: '华东', 采购员: '张三', 采购额: 45000, 供应商数: 8 },
+      { 月份: '1月', 地区: '华南', 采购员: '王五', 采购额: 62000, 供应商数: 12 },
+      { 月份: '1月', 地区: '华北', 采购员: '赵六', 采购额: 38000, 供应商数: 6 },
+      { 月份: '1月', 地区: '西南', 采购员: '钱七', 采购额: 41000, 供应商数: 7 },
+      { 月份: '2月', 地区: '华东', 采购员: '张三', 采购额: 58000, 供应商数: 10 },
+      { 月份: '2月', 地区: '华东', 采购员: '李四', 采购额: 33000, 供应商数: 5 },
+      { 月份: '2月', 地区: '华南', 采购员: '王五', 采购额: 67000, 供应商数: 14 },
+      { 月份: '2月', 地区: '华北', 采购员: '赵六', 采购额: 52000, 供应商数: 9 },
+      { 月份: '2月', 地区: '西南', 采购员: '钱七', 采购额: 46000, 供应商数: 8 },
+      { 月份: '3月', 地区: '华东', 采购员: '张三', 采购额: 49000, 供应商数: 8 },
+      { 月份: '3月', 地区: '华东', 采购员: '李四', 采购额: 38000, 供应商数: 6 },
+      { 月份: '3月', 地区: '华南', 采购员: '王五', 采购额: 71000, 供应商数: 15 },
+      { 月份: '3月', 地区: '华北', 采购员: '赵六', 采购额: 55000, 供应商数: 10 },
+      { 月份: '3月', 地区: '西南', 采购员: '钱七', 采购额: 56000, 供应商数: 11 },
+      { 月份: '4月', 地区: '华东', 采购员: '张三', 采购额: 43000, 供应商数: 7 },
+      { 月份: '4月', 地区: '华南', 采购员: '王五', 采购额: 69000, 供应商数: 13 },
+      { 月份: '4月', 地区: '华北', 采购员: '赵六', 采购额: 64000, 供应商数: 13 },
+      { 月份: '4月', 地区: '西南', 采购员: '钱七', 采购额: 52000, 供应商数: 9 },
     ],
   },
 ]
@@ -48,6 +137,8 @@ const aggregations = [
 let state = normalizeState(loadState()) || createInitialState()
 const mountedCharts = new Map()
 let relationModalOpen = false
+let openSlicerId = null
+let dimensionModalData = null
 
 function uid() {
   if (window.crypto?.randomUUID) return window.crypto.randomUUID()
@@ -56,18 +147,59 @@ function uid() {
 
 function createInitialState() {
   const sources = sampleSources.map(source => createDataSource(source.rows, source.name))
+  const [sales, payment, inventory, tickets, purchase] = sources
+  const dimensions = [
+    {
+      id: 'dim-person',
+      name: '人员',
+      links: {
+        [sales.id]: '销售员',
+        [payment.id]: '负责人',
+        [tickets.id]: '客服',
+        [purchase.id]: '采购员',
+      },
+    },
+    {
+      id: 'dim-region',
+      name: '地区',
+      links: {
+        [sales.id]: '地区',
+        [payment.id]: '地区',
+        [inventory.id]: '地区',
+        [tickets.id]: '地区',
+        [purchase.id]: '地区',
+      },
+    },
+    {
+      id: 'dim-month',
+      name: '月份',
+      links: {
+        [sales.id]: '月份',
+        [payment.id]: '月份',
+        [tickets.id]: '月份',
+        [purchase.id]: '月份',
+      },
+    },
+  ]
   return {
     dataSources: sources,
     activeSourceId: sources[0].id,
     selectedId: 'chart-1',
+    dimensions,
+    filters: {},
     widgets: [
-      createWidget({ id: 'chart-1', dataSourceId: sources[0].id, type: 'kpi', title: '指标卡：总销售额', x: '地区', y: '销售额', width: 3, height: 300 }, sources[0]),
-      createWidget({ id: 'chart-2', dataSourceId: sources[0].id, type: 'bar', title: '柱状图：地区销售额', x: '地区', y: '销售额', sortBy: 'y', sortDir: 'desc', width: 5, height: 340 }, sources[0]),
-      createWidget({ id: 'chart-3', dataSourceId: sources[0].id, type: 'line', title: '折线图：月度销售趋势', x: '日期', y: '销售额', timeGroup: 'month', width: 7, height: 340 }, sources[0]),
-      createWidget({ id: 'chart-4', dataSourceId: sources[0].id, type: 'pie', title: '饼图：品类销售占比', x: '品类', y: '销售额', width: 5, height: 360 }, sources[0]),
-      createWidget({ id: 'chart-5', dataSourceId: sources[0].id, type: 'combo', title: '组合图：销售额与订单数', x: '日期', y: '销售额', y2: '订单数', aggregation: 'sum', aggregation2: 'sum', timeGroup: 'month', width: 7, height: 360 }, sources[0]),
-      createWidget({ id: 'chart-6', dataSourceId: sources[1].id, type: 'table', title: '数据表：库存明细', x: '仓库', y: '库存', width: 6, height: 340 }, sources[1]),
-      createWidget({ id: 'chart-7', dataSourceId: sources[0].id, type: 'pivot', title: '透视表：地区 × 品类销售额', x: '地区', pivotColumn: '品类', y: '销售额', aggregation: 'sum', width: 6, height: 340 }, sources[0]),
+      createWidget({ id: 'chart-1', dataSourceId: sales.id, type: 'kpi', title: '总销售额', x: '地区', y: '销售额', aggregation: 'sum', width: 3, height: 260 }, sales),
+      createWidget({ id: 'chart-2', dataSourceId: payment.id, type: 'kpi', title: '总回款金额', x: '地区', y: '回款金额', aggregation: 'sum', width: 3, height: 260 }, payment),
+      createWidget({ id: 'chart-3', dataSourceId: tickets.id, type: 'kpi', title: '工单总数', x: '地区', y: '工单数', aggregation: 'sum', width: 3, height: 260 }, tickets),
+      createWidget({ id: 'chart-4', dataSourceId: purchase.id, type: 'kpi', title: '总采购额', x: '地区', y: '采购额', aggregation: 'sum', width: 3, height: 260 }, purchase),
+      createWidget({ id: 'chart-5', dataSourceId: sales.id, type: 'bar', title: '各地区销售额', x: '地区', y: '销售额', aggregation: 'sum', sortBy: 'y', sortDir: 'desc', width: 6, height: 340 }, sales),
+      createWidget({ id: 'chart-6', dataSourceId: sales.id, type: 'line', title: '月度销售趋势', x: '月份', y: '销售额', aggregation: 'sum', sortBy: 'x', sortDir: 'asc', width: 6, height: 340 }, sales),
+      createWidget({ id: 'chart-7', dataSourceId: sales.id, type: 'pie', title: '品类销售占比', x: '品类', y: '销售额', aggregation: 'sum', width: 4, height: 340 }, sales),
+      createWidget({ id: 'chart-8', dataSourceId: payment.id, type: 'bar', title: '各负责人回款金额', x: '负责人', y: '回款金额', aggregation: 'sum', sortBy: 'y', sortDir: 'desc', width: 4, height: 340 }, payment),
+      createWidget({ id: 'chart-9', dataSourceId: tickets.id, type: 'bar', title: '各客服工单数', x: '客服', y: '工单数', aggregation: 'sum', sortBy: 'y', sortDir: 'desc', width: 4, height: 340 }, tickets),
+      createWidget({ id: 'chart-10', dataSourceId: purchase.id, type: 'line', title: '月度采购额趋势', x: '月份', y: '采购额', aggregation: 'sum', sortBy: 'x', sortDir: 'asc', width: 6, height: 340 }, purchase),
+      createWidget({ id: 'chart-11', dataSourceId: inventory.id, type: 'table', title: '库存明细（仅受地区筛选）', x: '仓库', y: '库存', aggregation: 'sum', width: 6, height: 340 }, inventory),
+      createWidget({ id: 'chart-12', dataSourceId: sales.id, type: 'combo', title: '销售额与利润', x: '月份', y: '销售额', y2: '利润', aggregation: 'sum', aggregation2: 'sum', sortBy: 'x', sortDir: 'asc', width: 6, height: 360 }, sales),
     ],
   }
 }
@@ -91,6 +223,8 @@ function normalizeState(saved) {
         fieldOrder: source.fieldOrder || source.fields?.map(field => field.name) || [],
       })),
       widgets: saved.widgets.map(widget => ({ width: 6, height: 360, sortBy: 'x', sortDir: 'asc', visibleFields: [], pivotColumn: widget.x, ...widget })),
+      dimensions: Array.isArray(saved.dimensions) ? saved.dimensions.map(d => ({ id: d.id || uid(), name: d.name || '未命名', links: d.links && typeof d.links === 'object' ? d.links : {} })) : [],
+      filters: saved.filters && typeof saved.filters === 'object' ? saved.filters : {},
     }
   }
   if (saved.dataset?.rows) {
@@ -208,6 +342,43 @@ function sourceField(source, name) {
   return source?.fields.find(field => field.name === name)
 }
 
+function filteredRows(source) {
+  const dims = state.dimensions || []
+  if (!dims.length || !source) return source?.rows || []
+  const active = dims.filter(dim => {
+    const field = dim.links?.[source.id]
+    if (!field) return false
+    const selected = state.filters?.[dim.id] || []
+    return selected.length > 0
+  })
+  if (!active.length) return source.rows
+  return source.rows.filter(row => active.every(dim => {
+    const selected = state.filters[dim.id]
+    return selected.includes(String(row[dim.links[source.id]] ?? '空值'))
+  }))
+}
+
+function sourceHasActiveFilter(source) {
+  return (state.dimensions || []).some(dim => {
+    const field = dim.links?.[source.id]
+    return field && (state.filters?.[dim.id] || []).length > 0
+  })
+}
+
+function slicerCandidates(dim) {
+  const set = new Set()
+  for (const source of state.dataSources) {
+    const field = dim.links?.[source.id]
+    if (!field) continue
+    for (const row of source.rows) set.add(String(row[field] ?? '空值'))
+  }
+  return [...set].sort((a, b) => a.localeCompare(b, 'zh-CN', { numeric: true }))
+}
+
+function totalActiveFilterCount() {
+  return (state.dimensions || []).reduce((sum, dim) => sum + ((state.filters?.[dim.id] || []).length ? 1 : 0), 0)
+}
+
 function createWidget(overrides = {}, source = activeSource()) {
   const fields = source?.fields || []
   const textField = fields.find(field => field.type === 'text')?.name || fields[0]?.name || ''
@@ -261,7 +432,7 @@ function validateWidget(widget) {
 function aggregate(widget, metric = widget.y, aggregation = widget.aggregation) {
   const source = sourceById(widget.dataSourceId)
   const groups = new Map()
-  for (const row of source.rows) {
+  for (const row of filteredRows(source)) {
     const key = widget.type === 'kpi' ? '总计' : groupValue(row, widget, source)
     const item = groups.get(key) || { name: key, values: [], count: 0 }
     item.count += 1
@@ -286,7 +457,7 @@ function aggregate(widget, metric = widget.y, aggregation = widget.aggregation) 
 }
 
 function sortedTableRows(source, widget) {
-  const rows = [...source.rows]
+  const rows = [...filteredRows(source)]
   rows.sort((a, b) => {
     const direction = widget.sortDir === 'desc' ? -1 : 1
     if (widget.sortBy === 'y') {
@@ -331,18 +502,133 @@ function chartOption(widget) {
   return {}
 }
 
+function renderFilterBar() {
+  const dims = state.dimensions || []
+  if (!dims.length) return ''
+  const activeCount = totalActiveFilterCount()
+  return `
+    <div class="filter-bar" id="filterBar">
+      <span class="filter-bar-title">筛选</span>
+      <div class="filter-bar-list">
+        ${dims.map(dim => {
+          const candidates = slicerCandidates(dim)
+          const selected = state.filters?.[dim.id] || []
+          const linkedSources = state.dataSources.filter(s => dim.links?.[s.id]).length
+          const summary = selected.length ? `已选 ${selected.length}` : '全部'
+          return `
+            <div class="slicer ${openSlicerId === dim.id ? 'open' : ''} ${selected.length ? 'active' : ''}">
+              <button type="button" class="slicer-trigger" data-slicer-trigger="${dim.id}">
+                <span class="slicer-name">${escapeHTML(dim.name)}</span>
+                <span class="slicer-summary">${escapeHTML(summary)}</span>
+                <span class="slicer-caret">▾</span>
+              </button>
+              ${openSlicerId === dim.id ? `
+                <div class="slicer-popover">
+                  <div class="slicer-popover-head">
+                    <span>${escapeHTML(dim.name)} · 关联 ${linkedSources} 张表</span>
+                    <div>
+                      <button type="button" data-slicer-all="${dim.id}">全选</button>
+                      <button type="button" data-slicer-clear="${dim.id}">清空</button>
+                    </div>
+                  </div>
+                  <div class="slicer-popover-list">
+                    ${candidates.length ? candidates.map(v => `
+                      <label class="slicer-option">
+                        <input type="checkbox" value="${escapeHTML(v)}" ${selected.includes(v) ? 'checked' : ''}>
+                        <span>${escapeHTML(v)}</span>
+                      </label>
+                    `).join('') : '<div class="slicer-empty">该维度还没有任何表关联字段，请先在左侧「维度」中编辑。</div>'}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `
+        }).join('')}
+      </div>
+      ${activeCount ? `<button type="button" class="filter-reset" data-filter-reset>清除全部筛选（${activeCount}）</button>` : ''}
+    </div>
+  `
+}
+
+function renderDimensions() {
+  const dims = state.dimensions || []
+  return `
+    <div class="dimensions">
+      ${dims.map(dim => {
+        const linkedCount = Object.values(dim.links || {}).filter(Boolean).length
+        const linkedNames = state.dataSources.filter(s => dim.links?.[s.id]).map(s => s.name)
+        return `
+          <div class="dimension-row" data-dimension="${dim.id}">
+            <div class="dimension-info">
+              <b>${escapeHTML(dim.name)}</b>
+              <span>${linkedCount ? `关联 ${linkedCount} 张表：${escapeHTML(linkedNames.join('、'))}` : '尚未关联任何表'}</span>
+            </div>
+            <div class="dimension-actions">
+              <button data-edit-dimension="${dim.id}">编辑</button>
+              <button data-delete-dimension="${dim.id}" class="danger">删除</button>
+            </div>
+          </div>
+        `
+      }).join('')}
+      <button class="add-dimension" data-new-dimension>+ 新增维度</button>
+      ${!dims.length ? '<p class="muted dim-hint">维度用于跨表统一筛选，比如建一个「人员」维度并给每张表绑定对应字段，就能在顶部一起筛选。</p>' : ''}
+    </div>
+  `
+}
+
+function renderDimensionModal() {
+  if (!dimensionModalData) return ''
+  const m = dimensionModalData
+  const isEdit = state.dimensions.some(d => d.id === m.id)
+  return `
+    <div class="modal-backdrop" id="dimensionBackdrop">
+      <div class="relation-modal dimension-modal">
+        <div class="modal-head">
+          <div><h2>${isEdit ? '编辑维度' : '新增维度'}</h2><p>给每张表绑定一个字段，取值相同的行会被视为同一组。不需要参与该维度的表选择「不参与」即可。</p></div>
+          <button id="closeDimensionModal">关闭</button>
+        </div>
+        <form id="dimensionForm" class="dimension-form">
+          <label class="dimension-name-label">维度名称<input name="name" value="${escapeHTML(m.name)}" placeholder="如 人员、月份、地区" required></label>
+          <div class="dimension-links">
+            <div class="dimension-links-head">为每张数据表选择对应字段</div>
+            ${state.dataSources.map(source => {
+              const fields = orderedFields(source)
+              const current = m.links[source.id] || ''
+              return `
+                <label class="dimension-link-row">
+                  <span class="dimension-link-source">${escapeHTML(source.name)}</span>
+                  <select name="link_${source.id}">
+                    <option value="">不参与</option>
+                    ${fields.map(f => `<option value="${escapeHTML(f.name)}" ${current === f.name ? 'selected' : ''}>${escapeHTML(f.name)}（${f.type}）</option>`).join('')}
+                  </select>
+                </label>
+              `
+            }).join('')}
+          </div>
+          <div class="modal-actions">
+            <button class="secondary" type="button" id="cancelDimension">取消</button>
+            <button class="primary" type="submit">${isEdit ? '保存修改' : '创建维度'}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `
+}
+
 function render() {
   mountedCharts.forEach(chart => chart.dispose())
   mountedCharts.clear()
   const selected = state.widgets.find(widget => widget.id === state.selectedId)
   document.getElementById('app').innerHTML = `
     <header class="topbar">
-      <div class="brand"><b>Dashboard Studio</b><span>${state.dataSources.length} 个数据源 · ${state.widgets.length} 个组件</span></div>
+      <div class="brand"><b>Dashboard Studio</b><span>${state.dataSources.length} 个数据源 · ${state.widgets.length} 个组件${totalActiveFilterCount() ? ' · 已启用筛选' : ''}</span></div>
       <div class="actions"><label>新增数据源<input id="addSourceInput" type="file" accept=".xlsx,.xls,.csv,.et"></label><button id="relationBtn">创建关联数据源</button><button id="resetBtn">重置示例</button></div>
     </header>
+    ${renderFilterBar()}
     <main class="studio">
       <aside class="left-panel">
         <section><h3>数据源</h3>${renderSources()}</section>
+        <section><h3>维度 <em class="section-hint">跨表筛选</em></h3>${renderDimensions()}</section>
         <section><h3>组件</h3><div class="visual-list">${chartTypes.map(item => `<button data-add="${item.type}">${item.name}</button>`).join('')}</div></section>
         <section><h3>当前字段</h3>${renderFields(activeSource())}</section>
       </aside>
@@ -350,6 +636,7 @@ function render() {
       <aside class="right-panel">${selected ? renderInspector(selected) : '<h3>属性</h3><p class="muted">选择画布组件，或从左侧添加一个组件。</p>'}</aside>
     </main>
     ${relationModalOpen ? renderRelationModal() : ''}
+    ${renderDimensionModal()}
   `
   bindEvents()
   requestAnimationFrame(mountCharts)
@@ -383,12 +670,17 @@ function renderRelationModal() {
 }
 
 function renderSources() {
-  return `<div class="sources">${state.dataSources.map(source => `
+  return `<div class="sources">${state.dataSources.map(source => {
+    const total = source.rows.length
+    const shown = filteredRows(source).length
+    const countText = sourceHasActiveFilter(source) ? `${shown}/${total} 行` : `${total} 行`
+    return `
     <div class="source ${source.id === state.activeSourceId ? 'active' : ''}" data-source="${source.id}">
-      <div><b>${escapeHTML(source.name)}</b><span>${source.rows.length} 行 · ${source.fields.length} 字段</span></div>
+      <div><b>${escapeHTML(source.name)}</b><span>${countText} · ${source.fields.length} 字段</span></div>
       <div class="source-actions"><label>更新<input data-replace-source="${source.id}" type="file" accept=".xlsx,.xls,.csv,.et"></label><button data-delete-source="${source.id}">删除</button></div>
     </div>
-  `).join('')}</div>`
+  `
+  }).join('')}</div>`
 }
 
 function renderFields(source) {
@@ -429,15 +721,16 @@ function pivotAggregate(values, aggregation) {
 }
 
 function renderPivot(widget, source) {
+  const data = filteredRows(source)
   const rowField = widget.x
   const colField = widget.pivotColumn
   const valueField = widget.y
-  const rows = [...new Set(source.rows.map(row => String(row[rowField] || '空值')))]
-  const cols = [...new Set(source.rows.map(row => String(row[colField] || '空值')))]
+  const rows = [...new Set(data.map(row => String(row[rowField] || '空值')))]
+  const cols = [...new Set(data.map(row => String(row[colField] || '空值')))]
   const limitedRows = rows.slice(0, Number(widget.limit || 50))
   const body = limitedRows.map(rowName => {
     const cells = cols.map(colName => {
-      const values = source.rows
+      const values = data
         .filter(row => String(row[rowField] || '空值') === rowName && String(row[colField] || '空值') === colName)
         .map(row => widget.aggregation === 'count' ? 1 : parseNumber(row[valueField]) ?? 0)
       return pivotAggregate(values, widget.aggregation)
@@ -446,7 +739,7 @@ function renderPivot(widget, source) {
     return `<tr><th>${escapeHTML(rowName)}</th>${cells.map(value => `<td>${value.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}</td>`).join('')}<td>${total.toLocaleString('zh-CN', { maximumFractionDigits: 2 })}</td></tr>`
   }).join('')
   const colTotals = cols.map(colName => {
-    const values = source.rows
+    const values = data
       .filter(row => cols.includes(String(row[colField] || '空值')) && String(row[colField] || '空值') === colName)
       .map(row => widget.aggregation === 'count' ? 1 : parseNumber(row[valueField]) ?? 0)
     return pivotAggregate(values, widget.aggregation)
@@ -562,6 +855,63 @@ function bindEvents() {
   document.getElementById('relationForm')?.addEventListener('submit', submitRelationForm)
   document.getElementById('leftSourceSelect')?.addEventListener('change', refreshRelationFields)
   document.getElementById('rightSourceSelect')?.addEventListener('change', refreshRelationFields)
+
+  document.querySelectorAll('[data-slicer-trigger]').forEach(btn => {
+    btn.onclick = event => {
+      event.stopPropagation()
+      const id = btn.dataset.slicerTrigger
+      openSlicerId = openSlicerId === id ? null : id
+      render()
+    }
+  })
+  document.querySelectorAll('.slicer-popover').forEach(pop => {
+    pop.onclick = event => event.stopPropagation()
+  })
+  document.querySelectorAll('.slicer-popover-list input[type=checkbox]').forEach(cb => {
+    cb.onchange = () => {
+      const dimId = cb.closest('.slicer').querySelector('[data-slicer-trigger]').dataset.slicerTrigger
+      const checked = [...cb.closest('.slicer-popover-list').querySelectorAll('input:checked')].map(x => x.value)
+      state.filters[dimId] = checked
+      saveState()
+      render()
+    }
+  })
+  document.querySelectorAll('[data-slicer-all]').forEach(b => {
+    b.onclick = () => {
+      const dim = state.dimensions.find(d => d.id === b.dataset.slicerAll)
+      if (dim) {
+        state.filters[dim.id] = slicerCandidates(dim)
+        saveState()
+        render()
+      }
+    }
+  })
+  document.querySelectorAll('[data-slicer-clear]').forEach(b => {
+    b.onclick = () => {
+      state.filters[b.dataset.slicerClear] = []
+      saveState()
+      render()
+    }
+  })
+  document.querySelector('[data-filter-reset]')?.addEventListener('click', () => {
+    state.dimensions.forEach(d => { state.filters[d.id] = [] })
+    saveState()
+    render()
+  })
+
+  document.querySelector('[data-new-dimension]')?.addEventListener('click', openDimensionCreate)
+  document.querySelectorAll('[data-edit-dimension]').forEach(b => {
+    b.onclick = e => { e.stopPropagation(); openDimensionEdit(b.dataset.editDimension) }
+  })
+  document.querySelectorAll('[data-delete-dimension]').forEach(b => {
+    b.onclick = e => { e.stopPropagation(); deleteDimension(b.dataset.deleteDimension) }
+  })
+  document.getElementById('closeDimensionModal')?.addEventListener('click', closeDimensionModal)
+  document.getElementById('cancelDimension')?.addEventListener('click', closeDimensionModal)
+  document.getElementById('dimensionBackdrop')?.addEventListener('click', event => {
+    if (event.target.id === 'dimensionBackdrop') closeDimensionModal()
+  })
+  document.getElementById('dimensionForm')?.addEventListener('submit', submitDimensionForm)
 }
 
 async function addSource(file) {
@@ -590,6 +940,14 @@ async function replaceSource(sourceId, file) {
       ...(old.fieldOrder || []).filter(name => next.fields.some(field => field.name === name)),
       ...next.fields.map(field => field.name).filter(name => !(old.fieldOrder || []).includes(name)),
     ]
+    state.dimensions = (state.dimensions || []).map(dim => {
+      if (!dim.links?.[sourceId]) return dim
+      const linked = dim.links[sourceId]
+      if (next.fields.some(field => field.name === linked)) return dim
+      const nextLinks = { ...dim.links }
+      delete nextLinks[sourceId]
+      return { ...dim, links: nextLinks }
+    })
     state.dataSources = state.dataSources.map(source => source.id === sourceId ? next : source)
     saveState()
     render()
@@ -612,6 +970,12 @@ function deleteSource(sourceId) {
   if (!confirm(message)) return
   state.dataSources = state.dataSources.filter(item => item.id !== sourceId)
   state.widgets = state.widgets.filter(widget => widget.dataSourceId !== sourceId)
+  state.dimensions = (state.dimensions || []).map(dim => {
+    if (!dim.links?.[sourceId]) return dim
+    const nextLinks = { ...dim.links }
+    delete nextLinks[sourceId]
+    return { ...dim, links: nextLinks }
+  })
   if (state.activeSourceId === sourceId) state.activeSourceId = state.dataSources[0]?.id || null
   if (!state.widgets.some(widget => widget.id === state.selectedId)) state.selectedId = state.widgets[0]?.id || null
   saveState()
@@ -620,6 +984,55 @@ function deleteSource(sourceId) {
 
 function closeRelationModal() {
   relationModalOpen = false
+  render()
+}
+
+function openDimensionCreate() {
+  dimensionModalData = { id: uid(), name: '', links: {} }
+  render()
+}
+
+function openDimensionEdit(id) {
+  const dim = state.dimensions.find(d => d.id === id)
+  if (!dim) return
+  dimensionModalData = { id: dim.id, name: dim.name, links: { ...dim.links } }
+  render()
+}
+
+function closeDimensionModal() {
+  dimensionModalData = null
+  render()
+}
+
+function submitDimensionForm(event) {
+  event.preventDefault()
+  if (!dimensionModalData) return
+  const data = new FormData(event.currentTarget)
+  const name = (data.get('name') || '').trim()
+  if (!name) return alert('请输入维度名称')
+  const links = {}
+  for (const source of state.dataSources) {
+    const v = data.get(`link_${source.id}`)
+    if (v) links[source.id] = v
+  }
+  const entry = { id: dimensionModalData.id, name, links }
+  const idx = state.dimensions.findIndex(d => d.id === entry.id)
+  if (idx >= 0) state.dimensions[idx] = entry
+  else state.dimensions.push(entry)
+  state.filters[entry.id] = state.filters[entry.id] || []
+  dimensionModalData = null
+  saveState()
+  render()
+}
+
+function deleteDimension(id) {
+  const dim = state.dimensions.find(d => d.id === id)
+  if (!dim) return
+  if (!confirm(`删除维度「${dim.name}」？顶部对应的筛选器也会一起移除，已保存的图表配置不受影响。`)) return
+  state.dimensions = state.dimensions.filter(d => d.id !== id)
+  delete state.filters[id]
+  if (openSlicerId === id) openSlicerId = null
+  saveState()
   render()
 }
 
@@ -703,6 +1116,13 @@ function updateSelected(event) {
 }
 
 window.addEventListener('resize', () => mountedCharts.forEach(chart => chart.resize()))
+
+document.addEventListener('click', event => {
+  if (openSlicerId && !event.target.closest('.slicer')) {
+    openSlicerId = null
+    render()
+  }
+})
 
 saveState()
 render()
